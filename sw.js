@@ -5,7 +5,7 @@
 
 const CACHE_NAME = 'expense-app-v1';
 const RESOURCES_TO_CACHE = [
-  './expense.html',
+  './index.html',
   './favicon.png',
   './manifest.json',
   // 外部資源 (網路優先策略)
@@ -25,7 +25,7 @@ self.addEventListener('install', (event) => {
       console.log('[SW] Caching app shell');
       // 僅快取核心資源，外部資源使用網路優先策略
       return cache.addAll([
-        './expense.html',
+        './index.html',
         './favicon.png',
         './manifest.json'
       ]);
@@ -89,7 +89,7 @@ self.addEventListener('fetch', (event) => {
 
           // 如果是 HTML 請求且沒有快取，返回離線頁面
           if (request.headers.get('accept').includes('text/html')) {
-            return caches.match('./expense.html');
+            return caches.match('./index.html');
           }
         });
       })
