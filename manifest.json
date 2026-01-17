@@ -2,7 +2,7 @@
   "name": "Expense 記帳",
   "short_name": "記帳",
   "description": "個人記帳與財務管理應用程式",
-  "start_url": "/expense.html",
+  "start_url": "./expense.html",
   "display": "standalone",
   "background_color": "#FEF7FF",
   "theme_color": "#6750A4",
@@ -21,7 +21,10 @@
       "purpose": "any maskable"
     }
   ],
-  "categories": ["finance", "productivity"],
+  "categories": [
+    "finance",
+    "productivity"
+  ],
   "lang": "zh-Hant",
   "dir": "ltr",
   "screenshots": [

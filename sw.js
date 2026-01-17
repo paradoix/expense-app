@@ -5,9 +5,9 @@
 
 const CACHE_NAME = 'expense-app-v1';
 const RESOURCES_TO_CACHE = [
-  '/expense.html',
-  '/favicon.png',
-  '/manifest.json',
+  './expense.html',
+  './favicon.png',
+  './manifest.json',
   // 外部資源 (網路優先策略)
   'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap',
   'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200',
@@ -25,9 +25,9 @@ self.addEventListener('install', (event) => {
       console.log('[SW] Caching app shell');
       // 僅快取核心資源，外部資源使用網路優先策略
       return cache.addAll([
-        '/expense.html',
-        '/favicon.png',
-        '/manifest.json'
+        './expense.html',
+        './favicon.png',
+        './manifest.json'
       ]);
     })
   );
@@ -55,7 +55,7 @@ self.addEventListener('activate', (event) => {
 // 攔截請求 - 網路優先，快取備援策略
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  
+
   // 跳過非 GET 請求
   if (request.method !== 'GET') {
     return;
@@ -86,10 +86,10 @@ self.addEventListener('fetch', (event) => {
             console.log('[SW] Serving from cache:', request.url);
             return cachedResponse;
           }
-          
+
           // 如果是 HTML 請求且沒有快取，返回離線頁面
           if (request.headers.get('accept').includes('text/html')) {
-            return caches.match('/expense.html');
+            return caches.match('./expense.html');
           }
         });
       })
@@ -119,7 +119,7 @@ self.addEventListener('push', (event) => {
     badge: '/favicon.png',
     vibrate: [200, 100, 200]
   };
-  
+
   event.waitUntil(
     self.registration.showNotification(data.title || 'Expense 記帳', options)
   );
