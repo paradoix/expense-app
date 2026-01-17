@@ -1,0 +1,2048 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+  <link rel="icon" type="image/png" href="favicon.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="favicon.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <meta name="theme-color" content="#6750A4">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="記帳">
+  <meta name="description" content="個人記帳與財務管理應用程式">
+  <title>Expense 記帳</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Google Fonts: Roboto & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet">
+
+  <!-- AG Grid CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/styles/ag-grid.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/styles/ag-theme-quartz.css">
+
+  <style>
+    :root {
+      /* === M3 Color System (Violet Seed) === */
+      --md-sys-color-primary: #6750A4;
+      --md-sys-color-on-primary: #FFFFFF;
+      --md-sys-color-primary-container: #EADDFF;
+      --md-sys-color-on-primary-container: #21005D;
+
+      --md-sys-color-secondary: #625B71;
+      --md-sys-color-on-secondary: #FFFFFF;
+      --md-sys-color-secondary-container: #E8DEF8;
+      --md-sys-color-on-secondary-container: #1D192B;
+
+      --md-sys-color-tertiary: #7D5260;
+      --md-sys-color-on-tertiary: #FFFFFF;
+      --md-sys-color-tertiary-container: #FFD8E4;
+      --md-sys-color-on-tertiary-container: #31111D;
+
+      --md-sys-color-error: #B3261E;
+      --md-sys-color-on-error: #FFFFFF;
+      --md-sys-color-error-container: #F9DEDC;
+      --md-sys-color-on-error-container: #410E0B;
+
+      --md-sys-color-background: #FEF7FF;
+      --md-sys-color-on-background: #1D1B20;
+
+      --md-sys-color-surface: #FEF7FF;
+      --md-sys-color-on-surface: #1D1B20;
+      --md-sys-color-surface-variant: #E7E0EC;
+      --md-sys-color-on-surface-variant: #49454F;
+
+      --md-sys-color-outline: #79747E;
+      --md-sys-color-outline-variant: #CAC4D0;
+
+      /* Surface Containers (M3 Elevation Tones) */
+      --md-sys-color-surface-container-lowest: #FFFFFF;
+      --md-sys-color-surface-container-low: #F7F2FA;
+      --md-sys-color-surface-container: #F3EDF7;
+      --md-sys-color-surface-container-high: #ECE6F0;
+      --md-sys-color-surface-container-highest: #E6E0E9;
+
+      /* Shapes */
+      --md-sys-shape-corner-small: 8px;
+      --md-sys-shape-corner-medium: 12px;
+      --md-sys-shape-corner-large: 16px;
+      --md-sys-shape-corner-extra-large: 28px;
+      --md-sys-shape-corner-full: 999px;
+
+      /* Elevation Shadows */
+      --md-sys-elevation-1: 0px 1px 3px 1px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
+      --md-sys-elevation-2: 0px 2px 6px 2px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
+      --md-sys-elevation-3: 0px 1px 3px 0px rgba(0, 0, 0, 0.3), 0px 4px 8px 3px rgba(0, 0, 0, 0.15);
+
+      /* Typography */
+      --md-sys-typescale-body-large-font: 'Roboto', sans-serif;
+      --md-sys-typescale-body-large-size: 16px;
+      --md-sys-typescale-body-medium-size: 14px;
+      --md-sys-typescale-label-large-size: 14px;
+      --md-sys-typescale-label-large-weight: 500;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--md-sys-typescale-body-large-font);
+      background-color: var(--md-sys-color-surface-container-low);
+      color: var(--md-sys-color-on-background);
+      margin: 0;
+      padding-bottom: 80px;
+      /* Space for FAB */
+    }
+
+    /* === Layout === */
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* === Cards === */
+    .card {
+      background-color: var(--md-sys-color-surface-container-lowest);
+      border-radius: var(--md-sys-shape-corner-large);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--md-sys-elevation-1);
+      position: relative;
+    }
+
+    .hd {
+      padding: 0 0 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    h2,
+    h3,
+    h4,
+    h5 {
+      margin: 0;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+    }
+
+    h2 {
+      font-size: 22px;
+    }
+
+    h3 {
+      font-size: 18px;
+    }
+
+    h4 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    /* === M3 Tabs (Segmented Button / Navigation Rail Style) === */
+    .tabs {
+      display: flex;
+      background: var(--md-sys-color-surface-container);
+      border-radius: var(--md-sys-shape-corner-full);
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 16px;
+      margin-top: -8px;
+      /* Pull up closer to title if needed, or remove */
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant);
+      border-radius: var(--md-sys-shape-corner-full);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tab:hover {
+      background-color: rgba(29, 25, 43, 0.08);
+      /* on-surface variant w/ alpha */
+    }
+
+    .tab.active {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    /* === Inputs === */
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: 4px;
+      /* Text field shape */
+      background: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      font-size: 16px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid var(--md-sys-color-primary);
+      border-color: transparent;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row {
+      margin-bottom: 16px;
+    }
+
+    .row label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 500;
+    }
+
+    /* === Buttons === */
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 24px;
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: var(--md-sys-shape-corner-full);
+      background: transparent;
+      color: var(--md-sys-color-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background-color: rgba(103, 80, 164, 0.08);
+    }
+
+    button:active {
+      background-color: rgba(103, 80, 164, 0.12);
+    }
+
+    /* Filled Button (Primary) */
+    button.primary {
+      background-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      border: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    button.primary:hover {
+      background-color: rgba(103, 80, 164, 0.92);
+      /* slight dim */
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Icon-only / Small Buttons (Chips) */
+    .chip {
+      padding: 6px 16px;
+      border-color: var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .chip.active {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      border: none;
+    }
+
+    .chipbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    /* Pills (small inline actions) */
+    .pill {
+      padding: 4px 12px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 8px;
+      font-size: 12px;
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant);
+      cursor: pointer;
+    }
+
+    /* === Material Symbols === */
+    .material-symbols-rounded {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 20px;
+      vertical-align: middle;
+    }
+
+    /* Increase icon size for FAB */
+    .fab .material-symbols-rounded {
+      font-size: 24px;
+    }
+
+    /* === FAB === */
+    .fab {
+      position: sticky;
+      top: 16px;
+      right: 16px;
+      margin-left: auto;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      /* M3 FAB - Circular */
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      border: none;
+      box-shadow: var(--md-sys-elevation-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      transition: transform 0.2s, box-shadow 0.2s;
+      float: right;
+      clear: both;
+    }
+
+    .fab:hover {
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+      transform: scale(1.05);
+    }
+
+    .fab .material-symbols-rounded {
+      font-size: 20px;
+    }
+
+    /* === Modals === */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      /* Scrim */
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal {
+      background: var(--md-sys-color-surface-container-high);
+      border-radius: 28px;
+      box-shadow: var(--md-sys-elevation-3);
+      width: 100%;
+      max-width: 500px;
+      /* narrowed for mobile/dialog look */
+      margin: 16px;
+      border: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 85vh;
+    }
+
+    .modal-hd {
+      padding: 24px 24px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-hd h3 {
+      font-size: 24px;
+    }
+
+    .modal-bd {
+      padding: 0 24px 24px;
+      overflow-y: auto;
+    }
+
+    .modal-ft {
+      padding: 16px 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    /* === Lists & Tables === */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+      background: transparent;
+    }
+
+    td {
+      font-size: 14px;
+    }
+
+    /* Panel Lite (Shopping items, sub-lists) */
+    .panel-lite {
+      background: var(--md-sys-color-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .text-sm {
+      font-size: 12px;
+    }
+
+    .muted {
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    /* === Status Colors === */
+    .status {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .ok {
+      color: #1b873f;
+    }
+
+    /* Green */
+    .err {
+      color: var(--md-sys-color-error);
+    }
+
+    /* === Helpers === */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Animation */
+    @keyframes fadeIn {
+      from {
+        text-opacity: 0;
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Calculator Custom */
+    .calc-display {
+      width: 100%;
+      font-size: 24px;
+      /* Reduced from default/larger size */
+      padding: 8px 12px;
+      text-align: right;
+      border: none;
+      background: var(--md-sys-color-surface-container);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      /* Reduced gap */
+      margin-top: 12px;
+    }
+
+    .calc-btn {
+      height: 56px;
+      /* Explicit height, oblong OK */
+      border-radius: 28px;
+      /* Rounded pill/circle feel */
+      font-size: 18px;
+      /* Smaller font */
+      background: var(--md-sys-color-surface-container-high);
+      border: none;
+      color: var(--md-sys-color-on-surface);
+      padding: 0;
+    }
+
+    .calc-btn.op {
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .calc-btn.equal {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+    }
+
+    .calc-display {
+      background: var(--md-sys-color-surface-container);
+      border: none;
+      font-size: 32px;
+      text-align: right;
+      padding: 16px;
+      border-radius: 16px;
+    }
+
+    /* Chart Containers */
+    .chart-card {
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .chart-box {
+      height: 300px;
+      /* Default for Pie/Bar */
+    }
+
+    .chart-box-lg {
+      height: 350px !important;
+      /* Taller for Line charts */
+    }
+
+    /* AG Grid 樣式調整 */
+    #queryGridContainer {
+      height: 400px;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .ag-theme-quartz {
+      --ag-foreground-color: var(--md-sys-color-on-surface);
+      --ag-background-color: var(--md-sys-color-surface-container-lowest);
+      --ag-header-background-color: var(--md-sys-color-surface-container);
+      --ag-odd-row-background-color: var(--md-sys-color-surface-container-low);
+      --ag-row-hover-color: var(--md-sys-color-secondary-container);
+      --ag-selected-row-background-color: var(--md-sys-color-primary-container);
+      --ag-header-foreground-color: var(--md-sys-color-on-surface-variant);
+      --ag-border-color: var(--md-sys-color-outline-variant);
+      --ag-font-family: 'Roboto', sans-serif;
+      --ag-font-size: 14px;
+      border-radius: var(--md-sys-shape-corner-medium);
+      overflow: hidden;
+    }
+
+    .charts-wrap {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .charts-wrap {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .grid-pie-top {
+        display: block;
+      }
+    }
+
+    /* === Mobile Optimization === */
+    @media (max-width: 600px) {
+
+      /* 增加觸控按鈕大小 */
+      button {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 12px 20px;
+      }
+
+      .fab {
+        width: 56px;
+        height: 56px;
+        bottom: 24px;
+        right: 24px;
+        position: fixed;
+        top: unset;
+      }
+
+      /* 優化表單欄位 */
+      input,
+      select,
+      textarea {
+        font-size: 16px;
+        /* 避免 iOS 自動放大 */
+        min-height: 44px;
+      }
+
+      /* 優化卡片間距 */
+      .card {
+        margin-bottom: 12px;
+        padding: 12px;
+      }
+
+      /* 優化 Modal */
+      .modal {
+        margin: 8px;
+        max-height: 90vh;
+      }
+
+      /* 安全區域支援 (iPhone notch) */
+      body {
+        padding-bottom: max(80px, env(safe-area-inset-bottom));
+      }
+    }
+
+    /* PWA 安裝提示 */
+    #installPrompt {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      padding: 16px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+      }
+
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    #installPrompt .prompt-text {
+      flex: 1;
+      font-size: 14px;
+    }
+
+    #installPrompt button {
+      padding: 8px 16px;
+      min-height: unset;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <!-- FAB button -->
+      <button id="fabAdd" class="fab" title="新增記帳"><span class="material-symbols-rounded">add</span></button>
+
+      <div class="hd">
+        <h2>Expense 記帳</h2>
+      </div>
+      <div class="tabs">
+        <button id="tabMonthly" class="tab active" type="button">月度現況</button>
+        <button id="tabQuery" class="tab" type="button">查詢</button>
+        <button id="tabShopping" class="tab" type="button">待購清單</button>
+      </div>
+
+      <!-- Add: Removed from tabs, moved to modal below -->
+
+      <!-- Query -->
+      <section id="panelQuery" class="bd" style="display:none">
+        <div class="chipbar">
+          <button class="chip" id="btnDay" type="button">Day（今天）</button>
+          <button class="chip" id="btnWeek" type="button">Week（7 天）</button>
+          <button class="chip" id="btnMonth" type="button">Month（30 天）</button>
+          <div style="display:flex;gap:4px;align-items:center;margin-left:auto">
+            <input id="qStart" type="date" aria-label="Start Date">
+            <span>~</span>
+            <input id="qEnd" type="date" aria-label="End Date">
+          </div>
+        </div>
+
+        <div class="toolbar" style="justify-content:flex-end">
+          <button id="btnSearch" class="primary" type="button" style="height:48px;font-size:16px"><span
+              class="material-symbols-rounded">search</span>
+            查詢</button>
+        </div>
+
+        <div id="statusQuery" class="status"></div>
+
+        <!-- AG Grid 查詢結果 -->
+        <div id="queryGridContainer" class="ag-theme-quartz" style="display:none"></div>
+
+        <!-- Charts (Query) -->
+        <div id="chartsBlock" class="charts-wrap" style="display:none">
+          <div class="chart-card">
+            <h4 class="chart-title" id="lineTitle">折線圖：累積金額</h4>
+            <div class="chart-box chart-box-lg"><canvas id="resultChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h4 class="chart-title">長條圖：主分類總額</h4>
+            <div class="chart-box"><canvas id="barChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shopping List -->
+      <section id="panelShopping" class="bd" style="display:none">
+        <div class="toolbar" style="margin-bottom:12px">
+          <strong style="margin-right:auto">待購清單 (Shopping List)</strong>
+          <button id="btnShopRefresh" class="chip" type="button"><span class="material-symbols-rounded">refresh</span>
+            重新整理</button>
+        </div>
+
+        <!-- Quick Add -->
+        <div class="card" style="padding:10px;background:#fcfcfc;margin-bottom:16px">
+          <div style="font-size:14px;font-weight:600;margin-bottom:8px">新增待購項目</div>
+          <div style="display:grid;grid-template-columns:1fr 140px 170px;gap:8px;margin-bottom:8px">
+            <input id="shopItem" placeholder="品名 (Item)">
+            <input id="shopEst" type="number" placeholder="預估$">
+            <input id="shopTarget" type="date" title="預計購買日">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <select id="shopCat">
+              <option value="">未分類</option>
+            </select>
+            <input id="shopLink" placeholder="連結">
+          </div>
+          <div style="margin-bottom:8px">
+            <input id="shopNote" placeholder="備註">
+          </div>
+          <div style="text-align:right">
+            <button id="btnShopAdd" class="primary" type="button">加入清單</button>
+          </div>
+        </div>
+
+        <div id="statusShop" class="status"></div>
+
+        <!-- List -->
+        <div id="shopListContainer"></div>
+        <div id="shopEmptyHint" class="muted hidden" style="text-align:center;padding:20px">目前沒有待購項目</div>
+      </section>
+
+      <!-- Shopping Edit Modal -->
+      <div id="shopEditModal" class="modal-backdrop">
+        <div class="modal">
+          <div class="modal-hd">
+            <h3>編輯待購項目</h3>
+            <button id="shopEditClose" type="button"><span class="material-symbols-rounded">close</span></button>
+          </div>
+          <div class="modal-bd">
+            <input type="hidden" id="shopEditIndex">
+            <div class="input-group" style="margin-bottom:10px">
+              <label style="width:60px">品名</label>
+              <input id="shopEditItem" style="flex:1">
+            </div>
+            <div class="input-group" style="margin-bottom:10px">
+              <label style="width:60px">預估</label>
+              <input id="shopEditEst" type="number" style="flex:1">
+            </div>
+            <div class="input-group" style="margin-bottom:10px">
+              <label style="width:60px">日期</label>
+              <input id="shopEditTarget" type="date" style="flex:1">
+              <span style="font-size:12px;color:#888;align-self:center">(預計購買)</span>
+            </div>
+            <div class="input-group" style="margin-bottom:10px">
+              <label style="width:60px">分類</label>
+              <select id="shopEditCat" style="flex:1"></select>
+            </div>
+            <div class="input-group" style="margin-bottom:10px">
+              <label style="width:60px">連結</label>
+              <input id="shopEditLink" style="flex:1">
+            </div>
+            <div class="input-group" style="margin-bottom:10px">
+              <label style="width:60px">備註</label>
+              <input id="shopEditNote" style="flex:1">
+            </div>
+            <div style="text-align:right">
+              <button id="btnShopSave" class="primary" type="button">儲存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie Details Modal -->
+      <div id="pieDetailsModal" class="modal-backdrop" role="dialog">
+        <div class="modal" style="max-width: 600px;">
+          <div class="modal-hd">
+            <h3 id="pieDetailsTitle">分類明細</h3>
+            <button id="pieDetailsClose" type="button" title="關閉"><span
+                class="material-symbols-rounded">close</span></button>
+          </div>
+          <div class="modal-bd modal-scroll">
+            <div
+              style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+              <strong id="pieDetailsTotal"></strong>
+              <select id="pieDetailsSubFilter" class="pill" style="min-width:120px">
+                <option value="">全部</option>
+              </select>
+            </div>
+            <table style="width:100%">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Sub</th>
+                  <th>Amt</th>
+                  <th>Store</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody id="pieDetailsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Note Details Modal -->
+      <div id="noteModal" class="modal-backdrop" role="dialog">
+        <div class="modal" style="max-width: 500px;">
+          <div class="modal-hd">
+            <h3>備註詳情</h3>
+            <button id="noteModalClose" type="button" title="關閉"><span
+                class="material-symbols-rounded">close</span></button>
+          </div>
+          <div class="modal-bd">
+            <div id="noteModalContent"
+              style="white-space:pre-wrap;word-break:break-word;font-size:16px;line-height:1.6"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 本月現況 (Default View) -->
+      <section id="panelMonthly" class="bd">
+        <div class="toolbar"
+          style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <strong>月度現況</strong>
+            <input type="month" id="monthPicker" style="padding:4px 8px;width:150px">
+            <span id="monthlyRange" style="color:#666;font-size:14px;white-space:nowrap"></span>
+          </div>
+          <button id="btnMonthlyRefresh" class="chip" type="button"><span
+              class="material-symbols-rounded">refresh</span> 重新整理</button>
+        </div>
+        <div id="statusMonthly" class="status"></div>
+
+        <!-- 累計淨流量折線圖 -->
+        <div class="chart-card" style="margin-top:8px">
+          <h4 class="chart-title">本月累計淨流量</h4>
+          <div class="chart-box chart-box-lg"><canvas id="monthlyChart"></canvas></div>
+
+        </div>
+
+        <!-- 圓餅圖區塊：支出 + 收入 並排 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px">
+          <!-- 支出圓餅圖 -->
+          <div class="chart-card">
+            <h4 class="chart-title">
+              支出分布
+              <span id="monthlySpendTotal" style="margin-left:8px;font-weight:600"></span>
+            </h4>
+            <div class="chart-box" style="height:300px"><canvas id="monthlyPie"></canvas></div>
+          </div>
+
+          <!-- 收入圓餅圖 -->
+          <div class="chart-card">
+            <h4 class="chart-title">
+              收入分布
+              <span id="monthlyIncomeTotal" style="margin-left:8px;font-weight:600"></span>
+            </h4>
+            <div class="chart-box" style="height:300px"><canvas id="monthlyIncomePie"></canvas></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- FAB moved to card header -->
+
+  <!-- Add Modal -->
+  <div id="addBackdrop" class="modal-backdrop" role="dialog">
+    <div class="modal">
+      <div class="modal-hd">
+        <h3>新增</h3>
+        <button id="addClose" type="button" title="關閉"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <div class="modal-bd modal-scroll">
+        <div class="row"><label>日期</label><input type="date" id="fDate"></div>
+        <div class="row">
+          <label>金額</label>
+          <div class="input-group">
+            <input type="text" id="fAmount" style="flex:1" autocomplete="off">
+            <button id="btnCalc" type="button"><span class="material-symbols-rounded">calculate</span></button>
+          </div>
+        </div>
+        <div class="row"><label>分類</label><select id="fCategory"></select></div>
+        <div class="row"><label>子分類</label><select id="fSubcategory"></select></div>
+        <div class="row"><label>店家</label>
+          <input id="fStore" list="storeList">
+          <datalist id="storeList"></datalist>
+        </div>
+        <div class="row"><label>支付方式</label><select id="fPayment"></select></div>
+        <div class="row" style="grid-template-columns:100px 1fr"><label>備註</label><textarea id="fNote"></textarea></div>
+
+        <div class="actions">
+          <button id="btnReset" type="button"><span class="material-symbols-rounded">restart_alt</span> 清空</button>
+          <button id="btnSubmit" class="primary" type="button"><span class="material-symbols-rounded">check</span>
+            新增</button>
+        </div>
+        <div id="statusAdd" class="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator Modal -->
+  <div id="calcBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="calcTitle">
+    <div class="modal">
+      <div class="modal-hd">
+        <div id="calcTitle">計算機</div>
+        <button id="calcClose" type="button" title="關閉"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <div class="modal-bd">
+        <input id="calcDisplay" class="calc-display" inputmode="decimal" autocomplete="off"
+          placeholder="輸入算式，如 100+200*1.05" />
+        <div class="calc-grid">
+          <button class="calc-btn">7</button><button class="calc-btn">8</button><button
+            class="calc-btn">9</button><button class="calc-btn op">/</button>
+          <button class="calc-btn">4</button><button class="calc-btn">5</button><button
+            class="calc-btn">6</button><button class="calc-btn op">*</button>
+          <button class="calc-btn">1</button><button class="calc-btn">2</button><button
+            class="calc-btn">3</button><button class="calc-btn op">-</button>
+          <button class="calc-btn">0</button><button class="calc-btn">.</button><button
+            class="calc-btn op">(</button><button class="calc-btn op">)</button>
+          <button class="calc-btn" id="calcBack"><span class="material-symbols-rounded">backspace</span></button><button
+            class="calc-btn" id="calcClear">C</button><button class="calc-btn equal" id="calcEq">=</button><button
+            class="calc-btn op">+</button>
+        </div>
+        <div class="modal-ft"><button id="calcUse" class="primary" type="button">使用結果</button></div>
+        <div id="calcError" class="status err hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- AG Grid -->
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@32.3.3/dist/ag-grid-community.min.js"></script>
+  <script>
+    (function () {
+      /* ===== Config ===== */
+      const CONFIG = {
+        WEBAPP_URL: "https://script.google.com/macros/s/AKfycbyGZqJsVYIWfGGR0-9_CMZcpEbEMJQFAxUG1AzWd--BJ4IPZoEcuct1xxWv9vb0Z_XEgA/exec",
+        TOKEN: "ccl0106",
+        SHEET: "Expense",
+        READ_RANGE: "A2:G2000"
+      };
+
+      /* ===== Helpers ===== */
+      const $ = id => document.getElementById(id);
+      const isoToday = () => new Date().toISOString().slice(0, 10);
+      const setStatus = (el, msg, ok = true) => { if (!el) return; el.textContent = msg; el.className = 'status ' + (ok ? 'ok' : 'err'); };
+      function shortDate(v) {
+        if (v instanceof Date) { const y = v.getFullYear(), m = String(v.getMonth() + 1).padStart(2, '0'), d = String(v.getDate()).padStart(2, '0'); return `${y}-${m}-${d}`; }
+        const s = String(v || ''); const m = s.match(/^(\d{4}-\d{2}-\d{2})/); if (m) return m[1];
+        const t = new Date(s); return isNaN(t) ? s : shortDate(t);
+      }
+      function toDate(s) {
+        if (!s) return null; const d = new Date(s);
+        if (!isNaN(d)) return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+      }
+      function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+      function parseCalc(expr) {
+        const s = String(expr || '').trim();
+        if (!/^[0-9+\-*/().\s]+$/.test(s)) throw new Error('僅允許數字與 + - * / () .');
+        const val = Function('"use strict";return (' + s + ')')();
+        if (typeof val !== 'number' || isNaN(val) || !isFinite(val)) throw new Error('算式無效');
+        return parseFloat(val.toFixed(2));
+      }
+      function safeBind(id, type, handler) { const el = $(id); if (el) el.addEventListener(type, handler); }
+      const currency = n => (typeof n === 'number' ? n : parseFloat(n || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const currency0 = n => (typeof n === 'number' ? n : parseFloat(n || 0)).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 }); // 整數格式器（本月頁面專用）
+
+      /* ===== Static categories for selects ===== */
+      let CATEGORIES = {
+        "餐飲食品": ["正餐", "零食飲料", "食材"],
+        "居家生活": ["房租房貸", "水電瓦斯", "生活雜物", "稅金", "維修", "網路通訊"],
+        "交通運輸": ["停車費", "大眾運輸", "油錢", "維修保養", "規費", "計程車/叫車"],
+        "休閒娛樂": ["旅行遊玩", "興趣嗜好", "運動健身", "電影影音"],
+        "服飾美容": ["理容保養", "衣物", "鞋包配件"],
+        "醫療保健": ["健康檢查", "看診費用", "藥品", "醫療保險"],
+        "教育學習": ["學雜費", "書籍教材", "育兒", "課程/補習"],
+        "人情交際": ["紅白包", "送禮請客"],
+        "理財投資": ["手續費", "投資標的", "樂透彩券"],
+        "商務費用": ["差旅", "應酬"],
+        "其他支出": ["雜項"],
+        "轉帳": ["一般轉帳"],
+        "收入": ["主要收入", "其他收入", "投資收入"]
+      };
+
+      /* ===== App State ===== */
+      let setupStores = [];
+      let cacheRows = null;      // normalized rows
+      let sortAsc = true;
+      let chartMode = 'cumulative'; // 'daily' | 'cumulative'
+      let lineChart = null; // query line
+      let barChart = null; // query bar
+      let monthlyLine = null; // monthly line
+      let monthlyPie = null; // monthly pie
+      let monthlyIncomePie = null; // monthly income pie
+      let currentPieSelection = null;
+      // {label:string} or null
+      let queryGridApi = null; // AG Grid API for query results
+
+      /* ===== Tabs ===== */
+      function activateTab(which) {
+        const panels = { qry: $('panelQuery'), mon: $('panelMonthly'), shop: $('panelShopping') };
+        const tabs = { qry: $('tabQuery'), mon: $('tabMonthly'), shop: $('tabShopping') };
+        const show = { qry: false, mon: false, shop: false }; show[which] = true;
+        Object.keys(panels).forEach(k => {
+          if (panels[k]) panels[k].style.display = show[k] ? 'block' : 'none';
+          if (tabs[k]) tabs[k].classList.toggle('active', show[k]);
+        });
+        if (which === 'mon') renderMonthly().catch(console.warn);
+        if (which === 'shop') refreshShopping().catch(console.warn);
+      }
+
+      /* ===== Shopping Logic ===== */
+      async function refreshShopping() {
+        const st = $('statusShop'); setStatus(st, '讀取中…', true);
+        try {
+          const url = `${CONFIG.WEBAPP_URL}?action=readShopping&token=${CONFIG.TOKEN}`;
+          const r = await fetch(url); const d = await r.json();
+          if (d && d.ok) {
+            renderShoppingList(d.values || []);
+            setStatus(st, '已更新', true);
+            // Populate shop cat if empty
+            const catSel = $('shopCat');
+            if (catSel && catSel.options.length <= 1) {
+              catSel.innerHTML = '<option value="">未分類</option>' + Object.keys(CATEGORIES).map(c => `<option>${c}</option>`).join('');
+            }
+          } else {
+            setStatus(st, '讀取失敗:' + (d?.error || 'unknown'), false);
+          }
+        } catch (e) { setStatus(st, '連線錯誤:' + e, false); }
+      }
+
+      function renderShoppingList(items) {
+        const cont = $('shopListContainer'); const hint = $('shopEmptyHint');
+        if (!cont) return;
+        cont.innerHTML = '';
+        const pending = items.filter(x => x.status !== 'Done');
+        if (pending.length === 0) {
+          if (hint) hint.classList.remove('hidden');
+          return;
+        }
+        if (hint) hint.classList.add('hidden');
+
+        pending.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'panel-lite';
+          card.style.marginBottom = '10px';
+          const tDate = item.targetDate ? `<span style="color:#e91e63;margin-left:5px">Target: ${item.targetDate}</span>` : '';
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:start">
+               <div>
+                  <div style="font-weight:600;font-size:16px">${item.item}</div>
+                  <div class="muted">${item.cat} ${item.est ? `| $${item.est}` : ''} | ${item.date}${tDate}</div>
+                  ${item.link ? `<div style="font-size:13px;margin-top:4px"><a href="${item.link}" target="_blank" style="color:#6750A4">🔗 連結</a></div>` : ''}
+                  ${item.note ? `<div style="font-size:13px;color:#555;margin-top:4px">${item.note}</div>` : ''}
+               </div>
+               <div style="display:flex;gap:5px">
+                  <button class="pill" title="編輯" onclick="window.editShopping('${item.rowIndex}')"><span class="material-symbols-rounded">edit</span></button>
+                  <button class="pill" style="border-color:#1b873f;color:#1b873f" onclick="window.finishShopping('${item.rowIndex}')"><span class="material-symbols-rounded">check</span></button>
+               </div>
+            </div>`;
+          cont.appendChild(card);
+        });
+        // Store items in a global map or var for edit retrival?
+        // Let's just store simple access
+        window._shopItems = items;
+      }
+
+      // Global scope for onclick
+      window.editShopping = (idx) => {
+        const item = (window._shopItems || []).find(x => String(x.rowIndex) === String(idx));
+        if (!item) return;
+        // Fill Modal
+        const m = $('shopEditModal'); if (!m) return;
+        $('shopEditIndex').value = idx;
+        $('shopEditItem').value = item.item;
+        $('shopEditEst').value = item.est;
+        $('shopEditTarget').value = item.targetDate;
+        $('shopEditLink').value = item.link || '';
+        $('shopEditNote').value = item.note;
+
+        // Populate Category if needed, reuse CATEGORIES
+        const sel = $('shopEditCat');
+        if (sel && sel.options.length === 0) {
+          sel.innerHTML = '<option value="">未分類</option>' + Object.keys(CATEGORIES).map(c => `<option>${c}</option>`).join('');
+        }
+        if (sel) sel.value = item.cat;
+
+        m.style.display = 'flex';
+      };
+
+      window.finishShopping = async (idx) => {
+        if (!confirm('確認將此項目標示為「已購買」？')) return;
+        const st = $('statusShop'); setStatus(st, '更新中…', true);
+        try {
+          const r = await fetch(CONFIG.WEBAPP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              token: CONFIG.TOKEN,
+              action: 'updateShoppingStatus',
+              rowIndex: idx,
+              status: 'Done'
+            })
+          });
+          const d = await r.json();
+          if (d && d.ok) {
+            setStatus(st, '更新成功', true);
+            refreshShopping(); // reload
+          } else {
+            setStatus(st, '更新失敗:' + (d?.error || 'unknown'), false);
+          }
+        } catch (e) { setStatus(st, '錯誤:' + e, false); }
+      };
+
+      async function saveShopEdit() {
+        const idx = $('shopEditIndex').value;
+        const v = {
+          item: $('shopEditItem').value,
+          est: $('shopEditEst').value,
+          cat: $('shopEditCat').value,
+          link: $('shopEditLink').value,
+          note: $('shopEditNote').value,
+          targetDate: $('shopEditTarget').value
+        };
+
+        const st = $('statusShop'); setStatus(st, '儲存中…', true);
+        // Close modal first
+        $('shopEditModal').style.display = 'none';
+
+        try {
+          const r = await fetch(CONFIG.WEBAPP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              token: CONFIG.TOKEN,
+              action: 'editShopping',
+              rowIndex: idx,
+              values: v
+            })
+          });
+          const d = await r.json();
+          if (d && d.ok) {
+            setStatus(st, '已儲存修改', true);
+            refreshShopping();
+          } else {
+            setStatus(st, '修改失敗:' + (d?.error || 'unknown'), false);
+          }
+        } catch (e) { setStatus(st, '錯誤:' + e, false); }
+      }
+
+      async function addShopping() {
+        const itemInput = $('shopItem');
+        const item = (itemInput?.value || '').trim();
+        if (!item) { alert('請輸入名稱'); return; }
+
+        const st = $('statusShop'); setStatus(st, '新增中…', true);
+        const row = [
+          shortDate(new Date()), // Date
+          item,                  // Item
+          'Pending',             // Status
+          $('shopEst')?.value || '', // Est
+          $('shopCat')?.value || '', // Cat
+          $('shopLink')?.value || '', // Link
+          $('shopNote')?.value || '', // Note
+          $('shopTarget')?.value || '' // Target Date
+        ];
+
+        try {
+          const r = await fetch(CONFIG.WEBAPP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              token: CONFIG.TOKEN,
+              action: 'appendShopping',
+              values: row
+            })
+          });
+          const d = await r.json();
+          if (d && d.ok) {
+            setStatus(st, '已新增', true);
+            if (itemInput) itemInput.value = '';
+            if ($('shopEst')) $('shopEst').value = '';
+            if ($('shopCat')) $('shopCat').value = '';
+            if ($('shopLink')) $('shopLink').value = '';
+            if ($('shopNote')) $('shopNote').value = '';
+            if ($('shopTarget')) $('shopTarget').value = '';
+            refreshShopping();
+          } else {
+            setStatus(st, '新增失敗:' + (d?.error || 'unknown'), false);
+          }
+        } catch (e) { setStatus(st, '錯誤:' + e, false); }
+      }
+
+      /* ===== Add Page ===== */
+      function fillCategories() {
+        const cat = $('fCategory'), sub = $('fSubcategory');
+        if (!cat || !sub) return;
+        cat.innerHTML = '<option value="">— 請選擇 —</option>' + Object.keys(CATEGORIES).map(c => `<option>${c}</option>`).join('');
+        cat.addEventListener('change', () => {
+          const subs = CATEGORIES[cat.value] || [];
+          sub.innerHTML = subs.map(s => `<option>${s}</option>`).join('');
+        });
+        cat.dispatchEvent(new Event('change'));
+      }
+      async function loadSetup() {
+        try {
+          const url = `${CONFIG.WEBAPP_URL}?action=readSetup&sheet=setup&token=${encodeURIComponent(CONFIG.TOKEN)}`;
+          const r = await fetch(url); const d = await r.json();
+          if (d && d.ok) {
+            setupStores = (d.stores || []).map(String);
+            if ($('storeList')) $('storeList').innerHTML = setupStores.map(s => `<option value="${s}"></option>`).join('');
+            if ($('fPayment')) $('fPayment').innerHTML = (d.payments || []).map(p => `<option>${p}</option>`).join('');
+
+            // Dynamic Categories
+            if (d.categories) {
+              CATEGORIES = d.categories;
+              // Refresh dropdowns if they are empty or default
+              fillCategories();
+            }
+          }
+        } catch (e) { console.warn('讀取 setup 失敗', e); }
+      }
+      function buildRow() {
+        return [
+          $('fDate')?.value || '', $('fAmount')?.value || '', $('fCategory')?.value || '',
+          $('fSubcategory')?.value || '', $('fStore')?.value || '', $('fPayment')?.value || '',
+          $('fNote')?.value || ''
+        ];
+      }
+      function validateRow(row) { return (!row[0] || !row[1]) ? '日期與金額為必填' : ''; }
+      async function appendRow() {
+        const st = $('statusAdd'), btn = $('btnSubmit');
+        try {
+          const row = buildRow(); const err = validateRow(row);
+          if (err) { setStatus(st, err, false); return; }
+          if (btn) btn.disabled = true; setStatus(st, '送出中…', true);
+          const r = await fetch(CONFIG.WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: CONFIG.TOKEN, action: 'append', sheet: CONFIG.SHEET, values: row }) });
+          const d = await r.json();
+          if (d && d.ok) {
+            setStatus(st, '已新增 1 筆記錄', true);
+            if ($('fAmount')) $('fAmount').value = ''; if ($('fNote')) $('fNote').value = '';
+            const store = (row[4] || '').trim();
+            if (store && !setupStores.includes(store)) {
+              try {
+                const r2 = await fetch(CONFIG.WEBAPP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: CONFIG.TOKEN, action: 'append', sheet: 'setup', values: [store, ''] }) });
+                const d2 = await r2.json();
+                if (d2 && d2.ok) { setupStores.push(store); if ($('storeList')) $('storeList').innerHTML += `<option value="${store}"></option>`; }
+              } catch (e) { console.warn('追加店家到 setup 失敗', e); }
+            }
+            cacheRows = null; // 讓其他頁面下次會重抓
+          } else {
+            setStatus(st, '新增失敗：' + (d && d.error ? d.error : '未知錯誤'), false);
+          }
+        } catch (e) { setStatus($('statusAdd'), '連線錯誤：' + e, false); }
+        finally { if (btn) btn.disabled = false; }
+      }
+
+      /* ===== Data ===== */
+      function normalizeRows(values) {
+        return (values || []).map(row => { const a = Array.from(row || []); a[0] = shortDate(a[0] || ''); return a; })
+          .filter(r => r.length > 0 && (r[0] || r[1]));
+      }
+      async function fetchRows() {
+        const url = `${CONFIG.WEBAPP_URL}?action=readExpense&sheet=${encodeURIComponent(CONFIG.SHEET)}&range=${encodeURIComponent(CONFIG.READ_RANGE)}&token=${encodeURIComponent(CONFIG.TOKEN)}`;
+        const r = await fetch(url); const d = await r.json();
+        if (!d || !d.values) throw new Error('讀取失敗或無資料');
+        return normalizeRows(d.values);
+      }
+      async function fetchRowsIfNeeded() {
+        if (cacheRows) return cacheRows;
+        cacheRows = await fetchRows();
+        return cacheRows;
+      }
+      const toDateObj = (s) => { const d = toDate(s); return d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()) : null; };
+
+      /* ===== Query: AG Grid table + charts（支出圖排除收入） ===== */
+      function renderRows(rows) {
+        const gridContainer = $('queryGridContainer');
+        if (!gridContainer) return;
+
+        // 準備 AG Grid 資料
+        const rowData = rows.map((r, i) => ({
+          rowNum: i + 1,
+          date: shortDate(r[0]),
+          amount: parseFloat(r[1]) || 0,
+          category: r[2] || '',
+          subcategory: r[3] || '',
+          store: r[4] || '',
+          payment: r[5] || '',
+          note: r[6] || ''
+        }));
+
+        // 欄位定義
+        const columnDefs = [
+          { field: 'date', headerName: '日期', width: 110, sortable: true, filter: true },
+          {
+            field: 'amount',
+            headerName: '金額',
+            width: 100,
+            sortable: true,
+            filter: 'agNumberColumnFilter',
+            valueFormatter: params => currency0(params.value),
+            cellStyle: { textAlign: 'right' }
+          },
+          { field: 'category', headerName: '分類', width: 110, sortable: true, filter: true },
+          { field: 'subcategory', headerName: '子分類', width: 100, sortable: true, filter: true },
+          { field: 'store', headerName: '店家', width: 100, sortable: true, filter: true },
+          { field: 'payment', headerName: '支付', width: 90, sortable: true, filter: true },
+          {
+            field: 'note',
+            headerName: '備註',
+            flex: 1,
+            minWidth: 150,
+            sortable: true,
+            filter: true,
+            cellStyle: { cursor: 'pointer', color: 'var(--md-sys-color-primary)' },
+            onCellClicked: (params) => {
+              if (params.value) {
+                showNoteModal(params.value);
+              }
+            }
+          }
+        ];
+
+        // Grid 設定
+        const gridOptions = {
+          columnDefs: columnDefs,
+          rowData: rowData,
+          defaultColDef: {
+            resizable: true,
+            sortable: true
+          },
+          animateRows: true,
+          pagination: true,
+          paginationPageSize: 20,
+          paginationPageSizeSelector: [10, 20, 50, 100],
+          localeText: {
+            page: '頁',
+            of: '/',
+            to: '-',
+            pageSizeSelectorLabel: '每頁筆數',
+            noRowsToShow: '查無資料'
+          }
+        };
+
+        // 如果已有 Grid 實例，更新資料；否則建立新 Grid
+        if (queryGridApi) {
+          queryGridApi.setGridOption('rowData', rowData);
+        } else {
+          gridContainer.innerHTML = ''; // 清空容器
+          queryGridApi = agGrid.createGrid(gridContainer, gridOptions);
+        }
+
+        gridContainer.style.display = 'block';
+      }
+      function buildDailyAndCumulative(rows) {
+        const map = new Map(); // exclude "收入"
+        rows.forEach(r => {
+          if (r[2] === '收入') return;
+          const d = shortDate(r[0]); const amt = parseFloat(r[1]);
+          if (!isNaN(amt)) map.set(d, (map.get(d) || 0) + amt);
+        });
+        const dates = [...map.keys()].sort((a, b) => new Date(a) - new Date(b));
+        const daily = dates.map(d => +map.get(d).toFixed(2));
+        const cumulative = []; let acc = 0; for (const t of daily) { acc += t; cumulative.push(+acc.toFixed(2)); }
+        return { dates, daily, cumulative };
+      }
+      function buildCategoryTotals(rows) {
+        const map = new Map(); // exclude "收入"
+        rows.forEach(r => {
+          if (r[2] === '收入') return;
+          const cat = (r[2] || '未分類').toString(); const amt = parseFloat(r[1]);
+          if (!isNaN(amt)) map.set(cat, (map.get(cat) || 0) + amt);
+        });
+        const arr = [...map.entries()].sort((a, b) => b[1] - a[1]);
+        return { labels: arr.map(e => e[0]), values: arr.map(e => +e[1].toFixed(2)) };
+      }
+      function destroyChart(instance) { if (instance) { try { instance.destroy(); } catch (e) { } } }
+
+      function updateCharts(rows) {
+        const block = $('chartsBlock'); if (!block) return;
+        const { dates, daily, cumulative } = buildDailyAndCumulative(rows);
+        const { labels, values } = buildCategoryTotals(rows);
+        const show = (dates.length > 0 || labels.length > 0);
+        block.style.display = show ? 'grid' : 'none';
+        if (!show) return;
+
+        $('lineTitle').textContent = '折線圖：' + (chartMode === 'daily' ? '每日總額' : '累積金額');
+
+        const lctx = $('resultChart')?.getContext('2d'); const bctx = $('barChart')?.getContext('2d');
+        if (!lctx || !bctx) return;
+        destroyChart(lineChart); destroyChart(barChart);
+
+        lineChart = new Chart(lctx, {
+          type: 'line',
+          data: { labels: dates, datasets: [{ label: (chartMode === 'daily' ? '每日總額' : '累積金額'), data: (chartMode === 'daily' ? daily : cumulative) }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: true } } }
+        });
+        barChart = new Chart(bctx, {
+          type: 'bar',
+          data: { labels, datasets: [{ label: '主分類總額', data: values }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } }, plugins: { legend: { display: true } } }
+        });
+      }
+
+      async function doSearch() {
+        const st = $('statusQuery'); setStatus(st, '查詢中…', true);
+        try {
+          const rows = await fetchRowsIfNeeded();
+          let filtered = rows.slice();
+
+          const sVal = $('qStart')?.value;
+          const eVal = $('qEnd')?.value;
+
+          if (sVal && eVal) {
+            const start = new Date(sVal);
+            const end = new Date(eVal);
+            // reset time for comparison
+            start.setHours(0, 0, 0, 0);
+            end.setHours(0, 0, 0, 0);
+
+            filtered = filtered.filter(r => {
+              const d = toDateObj(r[0]);
+              if (!d) return false;
+              d.setHours(0, 0, 0, 0);
+              return d >= start && d <= end;
+            });
+          }
+
+          // Note-only keywords (AND)
+          const words = String($('qKeyword')?.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+          if (words.length) {
+            filtered = filtered.filter(r => words.every(w => String(r[6] || '').toLowerCase().includes(w)));
+          }
+
+          // Always sort date ASC
+          filtered.sort((a, b) => (toDateObj(a[0]) || new Date(0)) - (toDateObj(b[0]) || new Date(0)));
+
+          renderRows(filtered);
+          updateCharts(filtered);
+
+          setStatus(st, `完成：${filtered.length} 筆`, true);
+
+          if ($('panelMonthly').style.display !== 'none') await renderMonthly();
+        } catch (e) {
+          setStatus($('statusQuery'), '連線錯誤或資料錯誤：' + e, false);
+        }
+      }
+
+      /* ===== Monthly（累計淨流量＋圓餅圖＋Top10次分類＋Top10店家＋點擊明細） ===== */
+      function getMonthRange(now = new Date()) {
+        const y = now.getFullYear(), m = now.getMonth();
+        return { start: new Date(y, m, 1), end: new Date(y, m + 1, 0) };
+      }
+
+      // 本月：僅顯示有資料日期；收入為正、支出為負；回傳累計
+      function buildMonthlyNetSeries(rows, targetDate) {
+        const { start, end } = getMonthRange(targetDate);
+        const filtered = rows.filter(r => {
+          const dObj = toDate(r[0]);
+          return dObj && dObj >= start && dObj <= end;
+        });
+
+        const map = new Map();
+        filtered.forEach(r => {
+          const d = shortDate(r[0]); const amt = parseFloat(r[1]); if (isNaN(amt)) return;
+          const isIncome = (r[2] === '收入');
+          const signAmt = isIncome ? amt : -amt;
+          map.set(d, (map.get(d) || 0) + signAmt);
+        });
+
+        const dates = [...map.keys()].sort((a, b) => new Date(a) - new Date(b));
+        let acc = 0;
+        const cumulative = dates.map(d => {
+          acc += map.get(d);
+          return +acc.toFixed(2);
+        });
+        const first = dates[0] || '', last = dates.length ? dates[dates.length - 1] : '';
+        return { dates, cumulative, first, last };
+      }
+
+      // 本月支出分布：主分類（只算支出）→ 圓餅圖
+      function buildMonthlyExpenseByCategory(rows, targetDate) {
+        const { start, end } = getMonthRange(targetDate);
+        const map = new Map();
+        rows.forEach(r => {
+          const dObj = toDate(r[0]); if (!dObj || dObj < start || dObj > end) return;
+          if (r[2] === '收入') return; // exclude income
+          const cat = (r[2] || '未分類').toString();
+          const amt = parseFloat(r[1]); if (isNaN(amt)) return;
+          map.set(cat, (map.get(cat) || 0) + amt);
+        });
+        const entries = [...map.entries()].sort((a, b) => b[1] - a[1]);
+        const labels = entries.map(e => e[0]);
+        const values = entries.map(e => +e[1].toFixed(2));
+        const total = values.reduce((s, v) => s + v, 0);
+        return { labels, values, total: +total.toFixed(2) };
+      }
+
+      // 本月收入分布：子分類（只算收入）→ 圓餅圖
+      function buildMonthlyIncomeByCategory(rows, targetDate) {
+        const { start, end } = getMonthRange(targetDate);
+        const map = new Map();
+        rows.forEach(r => {
+          const dObj = toDate(r[0]); if (!dObj || dObj < start || dObj > end) return;
+          if (r[2] !== '收入') return; // 只含收入
+          const sub = (r[3] || '未分類').toString();
+          const amt = parseFloat(r[1]); if (isNaN(amt)) return;
+          map.set(sub, (map.get(sub) || 0) + amt);
+        });
+        const entries = [...map.entries()].sort((a, b) => b[1] - a[1]);
+        const labels = entries.map(e => e[0]);
+        const values = entries.map(e => +e[1].toFixed(2));
+        const total = values.reduce((s, v) => s + v, 0);
+        return { labels, values, total: +total.toFixed(2) };
+      }
+
+
+
+      function renderMonthlyTitle(first, last) {
+        const r = $('monthlyRange');
+        if (!r) return;
+        if (first && last) r.textContent = `${first} ~ ${last}`;
+        else r.textContent = '本月尚無資料';
+      }
+
+      // 由圓餅選取主分類 → 列表明細（Date, Sub, Amount, Store, Note）
+      function buildMonthlyDetailsByCategory(rows, catLabel, targetDate) {
+        const { start, end } = getMonthRange(targetDate);
+        const list = [];
+        rows.forEach(r => {
+          const dObj = toDate(r[0]); if (!dObj || dObj < start || dObj > end) return;
+          const cat = (r[2] || '').toString();
+          if (cat !== catLabel) return;
+          if (cat === '收入') return; // 保險：仍排除收入
+          const amt = parseFloat(r[1]); if (isNaN(amt)) return;
+          list.push({
+            date: shortDate(r[0]),
+            sub: (r[3] || '').toString(),
+            amt: +amt.toFixed(2),
+            store: (r[4] || '').toString(),
+            note: (r[6] || '').toString()
+          });
+        });
+        // 依日期由小到大
+        list.sort((a, b) => new Date(a.date) - new Date(b.date));
+        const total = list.reduce((s, x) => s + x.amt, 0);
+        return { list, total: +total.toFixed(2) };
+      }
+
+      // 由圓餅選取收入子分類 → 列表明細（Date, Amount, Store, Note）
+      function buildMonthlyIncomeDetailsBySubcategory(rows, subLabel, targetDate) {
+        const { start, end } = getMonthRange(targetDate);
+        const list = [];
+        rows.forEach(r => {
+          const dObj = toDate(r[0]); if (!dObj || dObj < start || dObj > end) return;
+          if (r[2] !== '收入') return; // 只含收入
+          const sub = (r[3] || '').toString();
+          if (sub !== subLabel) return;
+          const amt = parseFloat(r[1]); if (isNaN(amt)) return;
+          list.push({
+            date: shortDate(r[0]),
+            sub: sub,
+            amt: +amt.toFixed(2),
+            store: (r[4] || '').toString(),
+            note: (r[6] || '').toString()
+          });
+        });
+        list.sort((a, b) => new Date(a.date) - new Date(b.date));
+        const total = list.reduce((s, x) => s + x.amt, 0);
+        return { list, total: +total.toFixed(2) };
+      }
+
+
+
+
+
+      async function renderMonthly() {
+        const st = $('statusMonthly'); setStatus(st, '計算中…', true);
+        try {
+          const picker = $('monthPicker');
+          // 解析 picker (yyyy-mm)，如果無值則預設本月
+          let targetDate = new Date();
+          if (picker && picker.value) {
+            const [py, pm] = picker.value.split('-');
+            if (py && pm) targetDate = new Date(+py, +pm - 1, 1);
+          }
+
+          const rows = await fetchRowsIfNeeded();
+
+          // 1) 累計淨流量（呈現為整數）
+          const { dates, cumulative, first, last } = buildMonthlyNetSeries(rows, targetDate);
+          renderMonthlyTitle(first, last);
+          const ctxLine = $('monthlyChart')?.getContext('2d');
+          if (ctxLine) {
+            if (monthlyLine) { try { monthlyLine.destroy(); } catch (e) { } }
+            monthlyLine = new Chart(ctxLine, {
+              type: 'line',
+              data: {
+                labels: dates, datasets: [{
+                  label: '累計淨流量（本月）',
+                  data: cumulative.map(v => Math.round(v)),
+                  borderColor: '#03A9F4', // Light Blue
+                  backgroundColor: '#03A9F4',
+                  tension: 0.1
+                }]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: {
+                  y: { beginAtZero: true, ticks: { callback: (v) => currency0(v) }, title: { display: true, text: 'Cumulative Net Flow' } },
+                  x: { title: { display: true, text: 'Date' } }
+                },
+                plugins: {
+                  legend: { display: true },
+                  tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${currency0(ctx.parsed.y)}` } }
+                }
+              }
+            });
+          }
+
+          // 2a) 圓餅圖（主分類）+ 總花費（整數）
+          const { labels, values, total } = buildMonthlyExpenseByCategory(rows, targetDate);
+          const totalEl = $('monthlySpendTotal'); if (totalEl) totalEl.textContent = `本月目前花費總和：${currency0(total)}`;
+          const ctxPie = $('monthlyPie')?.getContext('2d');
+          if (ctxPie) {
+            if (monthlyPie) { try { monthlyPie.destroy(); } catch (e) { } }
+            monthlyPie = new Chart(ctxPie, {
+              type: 'pie',
+              data: { labels, datasets: [{ data: values.map(v => Math.round(v)) }] },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                  legend: { position: 'right' },
+                  tooltip: {
+                    callbacks: {
+                      label: (ctx) => {
+                        const label = ctx.label || '';
+                        const val = ctx.parsed !== undefined ? ctx.parsed : (ctx.raw || 0);
+                        return `${label}: ${currency0(val)}`;
+                      }
+                    }
+                  }
+                }
+              }
+            });
+
+            // 綁定點擊事件：顯示明細（明細金額維持 2 位小數以利對帳，但小計顯示整數亦可）
+            const canvas = $('monthlyPie');
+            canvas.onclick = (evt) => {
+              const points = monthlyPie.getElementsAtEventForMode(evt, 'nearest', { intersect: true }, true);
+              if (!points || !points.length) { return; }
+              const idx = points[0].index;
+              const label = monthlyPie.data.labels[idx];
+              // 切換選取（再次點同一塊→清除）
+              if (currentPieSelection && currentPieSelection.label === label) {
+                clearPieDetails();
+                return;
+              }
+              currentPieSelection = { label };
+              renderPieDetails(label).catch(console.warn);
+            };
+          }
+
+          // 2b) 收入圓餅圖
+          const incomeData = buildMonthlyIncomeByCategory(rows, targetDate);
+          const incomeTotalEl = $('monthlyIncomeTotal');
+          if (incomeTotalEl) incomeTotalEl.textContent = `本月收入總和：${currency0(incomeData.total)}`;
+
+          const ctxIncomePie = $('monthlyIncomePie')?.getContext('2d');
+          if (ctxIncomePie) {
+            if (monthlyIncomePie) { try { monthlyIncomePie.destroy(); } catch (e) { } }
+            monthlyIncomePie = new Chart(ctxIncomePie, {
+              type: 'pie',
+              data: { labels: incomeData.labels, datasets: [{ data: incomeData.values.map(v => Math.round(v)) }] },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                  legend: { position: 'right' },
+                  tooltip: {
+                    callbacks: {
+                      label: (ctx) => `${ctx.label || ''}: ${currency0(ctx.parsed !== undefined ? ctx.parsed : (ctx.raw || 0))}`
+                    }
+                  }
+                }
+              }
+            });
+
+            // 綁定點擊事件：顯示收入明細
+            const incomeCanvas = $('monthlyIncomePie');
+            incomeCanvas.onclick = (evt) => {
+              const points = monthlyIncomePie.getElementsAtEventForMode(evt, 'nearest', { intersect: true }, true);
+              if (!points || !points.length) { return; }
+              const idx = points[0].index;
+              const label = monthlyIncomePie.data.labels[idx];
+              if (currentPieSelection && currentPieSelection.label === label && currentPieSelection.type === 'income') {
+                clearPieDetails();
+                return;
+              }
+              currentPieSelection = { label, type: 'income' };
+              renderIncomeDetails(label).catch(console.warn);
+            };
+          }
+
+
+
+          // 清除明細初始狀態（明細金額仍用 2 位小數，列表與小計可改整數版如需）
+          clearPieDetails(true);
+
+          setStatus(st, '完成。', true);
+        } catch (e) {
+          setStatus($('statusMonthly'), '連線錯誤或資料錯誤：' + e, false);
+        }
+      }
+
+      // 顯示/清除圓餅明細（列表金額改整數顯示）
+      function showPieDetails() { $('pieDetailsModal').style.display = 'flex'; }
+      function hidePieDetails() { $('pieDetailsModal').style.display = 'none'; currentPieSelection = null; }
+      function clearPieDetails(keepSelection = false) {
+        if (!keepSelection) currentPieSelection = null;
+        const body = $('pieDetailsBody'); if (body) body.innerHTML = '';
+        const t = $('pieDetailsTitle'); if (t) t.textContent = '分類明細';
+        const tt = $('pieDetailsTotal'); if (tt) tt.textContent = '';
+        // Do not force hide here, only on close
+      }
+      let currentPieDetailsList = [];
+      function renderPieTable(filterSub = '') {
+        const body = $('pieDetailsBody'); const totalEl = $('pieDetailsTotal');
+        if (!body || !totalEl) return;
+        body.innerHTML = '';
+
+        let displayList = currentPieDetailsList;
+        if (filterSub) {
+          displayList = currentPieDetailsList.filter(item => item.sub === filterSub);
+        }
+
+        if (displayList.length === 0) {
+          body.innerHTML = '<tr><td colspan="5">無符合資料</td></tr>';
+          totalEl.textContent = '小計：0';
+          return;
+        }
+
+        // Calculate total for filtered list
+        const subTotal = displayList.reduce((acc, item) => acc + item.amt, 0);
+        totalEl.textContent = `小計：${currency0(subTotal)}`;
+
+        displayList.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${item.date}</td><td>${item.sub}</td><td style="text-align:right">${currency0(item.amt)}</td><td>${item.store}</td><td>${item.note}</td>`;
+          body.appendChild(tr);
+        });
+      }
+
+      async function renderPieDetails(label) {
+        try {
+          const picker = $('monthPicker');
+          let targetDate = new Date();
+          if (picker && picker.value) {
+            const [py, pm] = picker.value.split('-');
+            if (py && pm) targetDate = new Date(+py, +pm - 1, 1);
+          }
+
+          const rows = await fetchRowsIfNeeded();
+          const { list } = buildMonthlyDetailsByCategory(rows, label, targetDate);
+          currentPieDetailsList = list;
+
+          // Populate Sub-category Filter
+          const filterSel = $('pieDetailsSubFilter');
+          if (filterSel) {
+            filterSel.style.display = ''; // 確保可見
+            const subs = [...new Set(list.map(i => i.sub))].sort();
+            let opts = '<option value="">全部次分類</option>';
+            subs.forEach(s => opts += `<option value="${s}">${s}</option>`);
+            filterSel.innerHTML = opts;
+            filterSel.value = ''; // Reset to all
+          }
+
+          const title = $('pieDetailsTitle');
+          if (title) title.textContent = `「${label}」明細（本月）`;
+
+          renderPieTable(); // Render all initially
+          showPieDetails();
+        } catch (e) {
+          console.warn('renderPieDetails error:', e);
+        }
+      }
+
+      // 收入明細 Modal
+      async function renderIncomeDetails(subLabel) {
+        try {
+          const picker = $('monthPicker');
+          let targetDate = new Date();
+          if (picker && picker.value) {
+            const [py, pm] = picker.value.split('-');
+            if (py && pm) targetDate = new Date(+py, +pm - 1, 1);
+          }
+
+          const rows = await fetchRowsIfNeeded();
+          const { list } = buildMonthlyIncomeDetailsBySubcategory(rows, subLabel, targetDate);
+          currentPieDetailsList = list;
+
+          // 隱藏次分類過濾（收入已經按子分類點擊）
+          const filterSel = $('pieDetailsSubFilter');
+          if (filterSel) filterSel.style.display = 'none';
+
+          const title = $('pieDetailsTitle');
+          if (title) title.textContent = `收入「${subLabel}」明細（本月）`;
+
+          renderPieTable();
+          showPieDetails();
+        } catch (e) {
+          console.warn('renderIncomeDetails error:', e);
+        }
+      }
+
+      /* ===== Note Modal ===== */
+      function showNoteModal(noteContent) {
+        const modal = $('noteModal');
+        const content = $('noteModalContent');
+        if (modal && content) {
+          content.textContent = noteContent;
+          modal.style.display = 'flex';
+        }
+      }
+      function hideNoteModal() {
+        const modal = $('noteModal');
+        if (modal) modal.style.display = 'none';
+      }
+
+      /* ===== Calculator ===== */
+      function openCalc(initial) { const bd = $('calcBackdrop'); if (!bd) return; bd.style.display = 'flex'; const d = $('calcDisplay'); if (d) { d.value = (initial || '').toString(); d.focus(); } $('calcError')?.classList.add('hidden'); }
+      function closeCalc() { const bd = $('calcBackdrop'); if (bd) bd.style.display = 'none'; }
+      function calcAppend(txt) { const el = $('calcDisplay'); if (!el) return; const [s, e] = [el.selectionStart, el.selectionEnd]; const v = el.value; el.value = v.slice(0, s) + txt + v.slice(e); const pos = s + txt.length; el.setSelectionRange(pos, pos); el.focus(); }
+      function calcBackspace() { const el = $('calcDisplay'); if (!el) return; const [s, e] = [el.selectionStart, el.selectionEnd]; const v = el.value; if (s !== e) { el.value = v.slice(0, s) + v.slice(e); el.setSelectionRange(s, s); } else if (s > 0) { el.value = v.slice(0, s - 1) + v.slice(e); el.setSelectionRange(s - 1, s - 1); } el.focus(); }
+      function calcClear() { const el = $('calcDisplay'); if (!el) return; el.value = ''; el.focus(); }
+      function calcEval() { try { const val = parseCalc($('calcDisplay')?.value || ''); if ($('calcDisplay')) $('calcDisplay').value = String(val); $('calcError')?.classList.add('hidden'); } catch (e) { const er = $('calcError'); if (er) { er.textContent = '錯誤：' + e.message; er.classList.remove('hidden'); } } }
+
+      /* ===== Init ===== */
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          // Tabs
+          safeBind('tabQuery', 'click', () => activateTab('qry'));
+          safeBind('tabMonthly', 'click', () => activateTab('mon'));
+          safeBind('tabShopping', 'click', () => activateTab('shop'));
+
+          // Shopping actions
+          safeBind('btnShopRefresh', 'click', () => refreshShopping());
+          safeBind('btnShopAdd', 'click', () => addShopping());
+          safeBind('btnShopSave', 'click', () => saveShopEdit());
+          safeBind('shopEditClose', 'click', () => { $('shopEditModal').style.display = 'none'; });
+          const sem = $('shopEditModal'); if (sem) sem.addEventListener('click', e => { if (e.target === sem) sem.style.display = 'none'; });
+
+          // Add Modal Logic
+          const openAdd = () => { $('addBackdrop').style.display = 'flex'; if (!($('fDate').value)) $('fDate').value = isoToday(); };
+          const closeAdd = () => { $('addBackdrop').style.display = 'none'; };
+          safeBind('fabAdd', 'click', openAdd);
+          safeBind('addClose', 'click', closeAdd);
+          const ab = $('addBackdrop'); if (ab) ab.addEventListener('click', e => { if (e.target === ab) closeAdd(); });
+
+          // Defaults
+          if ($('fDate')) $('fDate').value = isoToday();
+
+          // Add form
+          safeBind('btnSubmit', 'click', appendRow);
+          safeBind('btnReset', 'click', () => {
+            if ($('fDate')) $('fDate').value = isoToday();
+            ['fAmount', 'fCategory', 'fSubcategory', 'fStore', 'fPayment', 'fNote'].forEach(id => { if ($(id)) $(id).value = ''; });
+            setStatus($('statusAdd'), '已清空', true);
+          });
+
+          // Query actions
+          const setRange = (days) => {
+            const e = new Date();
+            const s = new Date();
+            s.setDate(e.getDate() - days);
+            if ($('qStart')) $('qStart').value = shortDate(s);
+            if ($('qEnd')) $('qEnd').value = shortDate(e);
+            doSearch();
+          };
+
+          safeBind('btnSearch', 'click', () => doSearch());
+          safeBind('btnDay', 'click', () => setRange(0));
+          safeBind('btnWeek', 'click', () => setRange(7));
+          safeBind('btnMonth', 'click', () => setRange(30));
+
+          // Initial Default: Week
+          if ($('qStart') && !$('qStart').value) setRange(7);
+          // Toggle sort
+          const btnSort = $('btnSort');
+          if (btnSort) {
+            btnSort.onclick = () => {
+              sortAsc = !sortAsc;
+              btnSort.innerHTML = sortAsc ? '<span class="material-symbols-rounded">sort</span> Date ↑' : '<span class="material-symbols-rounded">sort</span> Date ↓';
+              renderTable(cacheRows);
+            };
+          }
+
+          // Toggle chart wrapper
+          const btnChart = $('btnChart');
+          if (btnChart) {
+            btnChart.onclick = () => {
+              chartMode = (chartMode === 'cumulative') ? 'daily' : 'cumulative';
+              btnChart.innerHTML = '<span class="material-symbols-rounded">show_chart</span> Chart：' + (chartMode === 'cumulative' ? '累積' : '每日');
+              renderQueryChart();
+            };
+          }
+          // Monthly actions
+          safeBind('btnMonthlyRefresh', 'click', () => { cacheRows = null; fetchRowsIfNeeded().then(() => renderMonthly()); });
+          safeBind('monthPicker', 'change', () => renderMonthly());
+          safeBind('monthPicker', 'change', () => renderMonthly());
+          safeBind('pieDetailsClose', 'click', () => hidePieDetails());
+          safeBind('pieDetailsSubFilter', 'change', () => renderPieTable($('pieDetailsSubFilter').value));
+          const pdm = $('pieDetailsModal'); if (pdm) pdm.addEventListener('click', e => { if (e.target === pdm) hidePieDetails(); });
+
+          // Note Modal
+          safeBind('noteModalClose', 'click', () => hideNoteModal());
+          const nm = $('noteModal'); if (nm) nm.addEventListener('click', e => { if (e.target === nm) hideNoteModal(); });
+
+          // Init Picker to current month
+          const picker = $('monthPicker');
+          if (picker && !picker.value) picker.value = isoToday().slice(0, 7);
+
+
+          // Calculator
+          safeBind('btnCalc', 'click', () => openCalc($('fAmount')?.value));
+          safeBind('calcClose', 'click', closeCalc);
+          const back = $('calcBackdrop');
+          if (back) { back.addEventListener('click', e => { if (e.target === back) closeCalc(); }); }
+          document.querySelectorAll('.calc-grid .calc-btn').forEach(btn => {
+            const txt = btn.textContent.trim();
+            if (btn.id === 'calcBack') { btn.addEventListener('click', calcBackspace); }
+            else if (btn.id === 'calcClear') { btn.addEventListener('click', calcClear); }
+            else if (btn.id === 'calcEq') { btn.addEventListener('click', calcEval); }
+            else { btn.addEventListener('click', () => calcAppend(txt)); }
+          });
+          safeBind('calcUse', 'click', () => {
+            try { const val = parseCalc($('calcDisplay')?.value || ''); if ($('fAmount')) $('fAmount').value = String(val); closeCalc(); }
+            catch (e) { const er = $('calcError'); if (er) { er.textContent = '錯誤：' + e.message; er.classList.remove('hidden'); } }
+          });
+
+          // Static UI & remote setup
+          // Static UI & remote setup
+          fillCategories();
+          loadSetup();
+
+          // Trigger default tab load
+          activateTab('mon');
+
+          // === PWA: Register Service Worker ===
+          if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+              navigator.serviceWorker.register('/sw.js')
+                .then(registration => {
+                  console.log('[PWA] Service Worker registered:', registration.scope);
+                })
+                .catch(error => {
+                  console.error('[PWA] Service Worker registration failed:', error);
+                });
+            });
+          }
+
+          // === PWA: Install Prompt ===
+          let deferredPrompt;
+          window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+
+            // 顯示自訂安裝提示
+            const promptDiv = document.createElement('div');
+            promptDiv.id = 'installPrompt';
+            promptDiv.innerHTML = `
+              <div class="prompt-text">
+                <strong>📱 安裝到主畫面</strong><br>
+                快速存取 Expense 記帳應用程式
+              </div>
+              <button id="btnInstall" class="primary">安裝</button>
+              <button id="btnDismiss">稍後</button>
+            `;
+            document.body.appendChild(promptDiv);
+            promptDiv.style.display = 'flex';
+
+            // 安裝按鈕
+            document.getElementById('btnInstall').addEventListener('click', async () => {
+              promptDiv.style.display = 'none';
+              if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log('[PWA] User choice:', outcome);
+                deferredPrompt = null;
+              }
+            });
+
+            // 關閉按鈕
+            document.getElementById('btnDismiss').addEventListener('click', () => {
+              promptDiv.style.display = 'none';
+            });
+          });
+
+          // 偵測是否已安裝
+          window.addEventListener('appinstalled', () => {
+            console.log('[PWA] App installed successfully');
+            const promptDiv = document.getElementById('installPrompt');
+            if (promptDiv) promptDiv.remove();
+          });
+
+        } catch (err) {
+          console.error('Init error:', err);
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

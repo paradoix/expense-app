@@ -1,0 +1,84 @@
+/**
+ * GAS backend (Short date fix v5)
+ * - Formats Date objects to "yyyy-MM-dd"
+ * - Trims ISO strings like "2025-09-04T00:00:00.000Z" to "2025-09-04"
+ * - Keeps previous 7-11 protections
+ */
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    if (data.token !== 'ccl0106') {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Invalid token' }));
+    }
+    const sheet = SpreadsheetApp.getActive().getSheetByName(data.sheet || 'Expense');
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Sheet not found' }));
+    }
+    if (data.action === 'append' && Array.isArray(data.values)) {
+      const vals = data.values.slice();
+      const sanitize = v => {
+        if (v === null || v === undefined) return '';
+        let s = String(v);
+        if (/^\d{1,2}-\d{1,2}$/.test(s)) s = "'" + s; // prevent 7-11 -> date
+        return s;
+      };
+      if (vals.length >= 5) vals[4] = sanitize(vals[4]); // Store
+      if (vals.length >= 6) vals[5] = sanitize(vals[5]); // Payment
+      sheet.appendRow(vals);
+      return ContentService.createTextOutput(JSON.stringify({ ok: true }));
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Invalid action or data' }));
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }));
+  }
+}
+
+function doGet(e) {
+  try {
+    if (e.parameter.token !== 'ccl0106') {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Invalid token' }));
+    }
+    const action = e.parameter.action;
+
+    if (action === 'readSetup') {
+      const sheet = SpreadsheetApp.getActive().getSheetByName(e.parameter.sheet || 'setup');
+      if (!sheet) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Setup sheet not found' }));
+      const data = sheet.getDataRange().getValues();
+      const headers = data[0];
+      const rows = data.slice(1);
+      const colStores   = headers.indexOf('stores');
+      const colPayments = headers.indexOf('payments');
+      const stores   = [...new Set(rows.map(r => String(r[colStores] || '')).filter(Boolean))];
+      const payments = [...new Set(rows.map(r => String(r[colPayments] || '')).filter(Boolean))];
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, stores, payments })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === 'readExpense') {
+      const sheetName = e.parameter.sheet || 'Expense';
+      const rangeA1   = e.parameter.range || 'A2:G2000';
+      const ss = SpreadsheetApp.getActive();
+      const sheet = ss.getSheetByName(sheetName);
+      if (!sheet) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Expense sheet not found' }));
+      const range = sheet.getRange(rangeA1);
+      const tz = Session.getScriptTimeZone();
+
+      const shortDate = v => {
+        if (v instanceof Date) return Utilities.formatDate(v, tz, "yyyy-MM-dd");
+        const s = String(v || "");
+        // Trim ISO-like strings to yyyy-MM-dd
+        const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+        return m ? m[1] : s;
+      };
+
+      const values = range.getValues()
+        .filter(r => r.some(x => x !== '' && x !== null))
+        .map(r => r.map((c, idx) => idx === 0 ? shortDate(c) : c));
+
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, values })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Invalid action' }));
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }));
+  }
+}
